@@ -97,6 +97,10 @@ if ( $load_more ) {
 			'new_days'           => $r['new_days'],
 			'show_stock'         => $r['show_stock'] ? 'yes' : 'no',
 			'show_quick_view'    => $r['quick_view'] ? 'yes' : 'no',
+			'quick_view_placement' => $r['quick_view_placement'],
+			'cart_style'         => $r['cart_style'],
+			'cart_btn_style'     => $r['cart_btn_style'],
+			'cart_btn_size'      => $r['cart_btn_size'],
 		)
 	);
 	echo '<div class="upwc-products__more">';

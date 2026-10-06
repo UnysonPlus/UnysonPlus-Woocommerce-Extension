@@ -345,3 +345,26 @@
    card when a theme doesn't ship WC's screen-reader-text clip. */
 .upwc-product .screen-reader-text { position: absolute !important; width: 1px; height: 1px;
   padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
+
+/* ------------------------------------------------------------------------- *
+ * Quick View — centered overlay on the product image, revealed on card hover
+ * (the "Quick View floats over the product" pattern). The button is a sibling
+ * of the product link inside .upwc-product__media--qv, absolutely filling it.
+ * ------------------------------------------------------------------------- */
+.upwc-product__media--qv { position: relative; overflow: hidden; }
+.upwc-product__quickview--overlay {
+	position: absolute; inset: 0; margin: 0; padding: 0; border: 0;
+	display: flex; align-items: center; justify-content: center;
+	background: rgba(0, 0, 0, 0); opacity: 0; cursor: pointer; font: inherit;
+	transition: opacity .25s ease, background .25s ease;
+}
+.upwc-product:hover .upwc-product__quickview--overlay,
+.upwc-product__media--qv:hover .upwc-product__quickview--overlay,
+.upwc-product__quickview--overlay:focus-visible {
+	opacity: 1; background: rgba(0, 0, 0, .06);
+}
+.upwc-product__quickview--overlay > span {
+	background: #faf8f5; color: #111;
+	font-size: .68rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
+	padding: .5rem .9rem; box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+}

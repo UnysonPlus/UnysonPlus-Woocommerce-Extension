@@ -11,7 +11,7 @@ $manifest['description'] = __(
 	'fw'
 );
 
-$manifest['version']     = '1.0.71';
+$manifest['version']     = '1.0.72';
 $manifest['display']     = true;
 $manifest['standalone']  = true;
 $manifest['thumbnail']   = 'thumbnail.svg';
@@ -49,6 +49,17 @@ $manifest['requirements'] = array(
  *          woo-list-products and woo-save-product (create / update simple products through the
  *          WooCommerce CRUD — SKU uniqueness, price and sale checks, the card ribbon and size
  *          guide; undo restores or trashes). Store data (orders, customers) is never read.
+ *
+ * 1.0.70 - Products grid [wc_products]: the Add-to-Cart slot can now wear a Button Style preset +
+ *          Size (Card tab → Add to Cart Button = "Button Style preset"), rendering a themed <a>
+ *          that keeps WooCommerce's AJAX add-to-cart (add_to_cart_button / ajax_add_to_cart + data
+ *          attrs; variable / grouped / external products link to the product page) — the same
+ *          presets the single [wc_product] and [wc_add_to_cart] already use, via the shared
+ *          upwc_wc_products_preset_atc() (sc_button_style_atts). So a grid cart button can match any
+ *          look defined in Theme Settings → Buttons (e.g. an "Editorial" bordered preset). Also adds
+ *          a Quick View Placement option: keep it as a Card Rows slot, or float it centered over the
+ *          product image, revealed on hover (.upwc-product__media--qv + a --overlay button) — the
+ *          existing Quick View modal (full product info, no page load) is unchanged.
  *
  * 1.0.68 - Settings page reorganised into TABS (Catalog / Behavior / Catalog Mode / Shopper
  *          Tools) — one flat column of boxes had stopped being navigable now that the

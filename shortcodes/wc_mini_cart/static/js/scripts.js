@@ -10,12 +10,13 @@
  *    click-outside. data-backdrop="yes" dims the page + locks body scroll.
  */
 ( function () {
-	function initDropdowns() {
-		var carts = document.querySelectorAll( '.upwc-minicart[data-trigger="click"]:not([data-panel-style="drawer"])' );
+	function initDropdowns( scope ) {
+		var carts = ( scope || document ).querySelectorAll( '.upwc-minicart[data-trigger="click"]:not([data-panel-style="drawer"])' );
 		for ( var i = 0; i < carts.length; i++ ) {
 			( function ( cart ) {
 				var toggle = cart.querySelector( '.upwc-minicart__toggle' );
-				if ( ! toggle ) { return; }
+				if ( ! toggle || cart.__upwcDropdownReady ) { return; }
+				cart.__upwcDropdownReady = true;
 				toggle.addEventListener( 'click', function ( e ) {
 					e.preventDefault();
 					var open = cart.classList.toggle( 'is-open' );
@@ -23,6 +24,9 @@
 				} );
 			} )( carts[ i ] );
 		}
+	}
+
+	function closeDropdownsOutside() {
 		document.addEventListener( 'click', function ( e ) {
 			var open = document.querySelectorAll( '.upwc-minicart.is-open:not([data-panel-style="drawer"])' );
 			for ( var j = 0; j < open.length; j++ ) {
@@ -35,13 +39,14 @@
 		} );
 	}
 
-	function initDrawers() {
-		var carts = document.querySelectorAll( '.upwc-minicart[data-panel-style="drawer"]' );
+	function initDrawers( scope ) {
+		var carts = ( scope || document ).querySelectorAll( '.upwc-minicart[data-panel-style="drawer"]' );
 		for ( var i = 0; i < carts.length; i++ ) {
 			( function ( cart ) {
 				var toggle = cart.querySelector( '.upwc-minicart__toggle' );
 				var drawer = cart.querySelector( '.upwc-minicart__drawer' );
-				if ( ! toggle || ! drawer ) { return; }
+				if ( ! toggle || ! drawer || cart.__upwcDrawerReady ) { return; }
+				cart.__upwcDrawerReady = true;
 
 				// Portal the drawer to <body> so it's positioned against the viewport,
 				// not a transformed/backdrop-filtered header ancestor.
@@ -88,9 +93,14 @@
 		}
 	}
 
+	function bind( scope ) {
+		initDropdowns( scope );
+		initDrawers( scope );
+	}
+
 	function init() {
-		initDropdowns();
-		initDrawers();
+		bind();
+		closeDropdownsOutside();
 	}
 
 	if ( document.readyState !== 'loading' ) {
@@ -98,4 +108,12 @@
 	} else {
 		document.addEventListener( 'DOMContentLoaded', init );
 	}
+
+	/* Re-init hook for surfaces that insert this element's markup after page load (the
+	   block editor's preview, the Elementor editor's re-renders): they call every
+	   window.fwShortcodeInit entry with the document or element holding the new markup.
+	   The per-element binding skips what it has already wired, so repeated calls are safe;
+	   the document-wide listeners are added once, on load. */
+	window.fwShortcodeInit = window.fwShortcodeInit || [];
+	window.fwShortcodeInit.push( bind );
 } )();

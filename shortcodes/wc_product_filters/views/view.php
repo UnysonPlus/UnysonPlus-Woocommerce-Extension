@@ -110,7 +110,7 @@ if ( '' === trim( $blocks_html ) ) {
 	// The filter widgets render nothing when there is nothing to filter — no
 	// products, or no attributes and categories in use yet.
 	if ( fw_is_editor_context() && function_exists( 'sc_editor_notice' ) ) {
-		echo sc_editor_notice( __( 'No filters to show yet — filters are built from the attributes and categories your products use.', 'fw' ) );
+		echo sc_editor_notice( __( 'No filters to show here. Product filters appear on the shop and product category pages (put this element in their template), and are built from the attributes and categories your products use.', 'fw' ) );
 	}
 	return;
 }

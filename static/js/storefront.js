@@ -393,4 +393,12 @@
 		wishlist.paint();
 		compare.paint();
 	} );
+
+	// Cards inserted after load by an editor (block preview, Elementor re-render) need the
+	// same re-paint so their wishlist / compare buttons show the visitor's state.
+	window.fwShortcodeInit = window.fwShortcodeInit || [];
+	window.fwShortcodeInit.push( function () {
+		wishlist.paint();
+		compare.paint();
+	} );
 }() );

@@ -9,6 +9,52 @@
  * AJAX handlers, so the markup and query stay identical everywhere.
  */
 
+if ( ! function_exists( 'upwc_wc_products_preset_atc' ) ) {
+	/**
+	 * A themed add-to-cart <a> for a grid card wearing a Button Style preset + size, while
+	 * keeping WooCommerce's AJAX add-to-cart behavior (add_to_cart_button / ajax_add_to_cart
+	 * classes + data attrs; variable / grouped / external products link to the product page).
+	 * Mirrors the [wc_add_to_cart] element so the look is consistent across the shop.
+	 *
+	 * @param WC_Product $product
+	 * @param array      $r Resolved options (uses cart_btn_style / cart_btn_size / add_to_cart_text).
+	 * @return string
+	 */
+	function upwc_wc_products_preset_atc( $product, $r ) {
+		$btn = function_exists( 'sc_button_style_atts' )
+			? sc_button_style_atts( array( 'style' => $r['cart_btn_style'], 'size' => $r['cart_btn_size'] ) )
+			: array( 'classes' => array(), 'style' => '', 'align' => '' );
+
+		$classes   = array_merge( array( 'btn', 'upwc-product__atc' ), $btn['classes'] );
+		$classes[] = 'product_type_' . $product->get_type();
+
+		$ajax = $product->supports( 'ajax_add_to_cart' ) && $product->is_purchasable() && $product->is_in_stock() && ! $product->is_type( 'variable' );
+		if ( $ajax ) {
+			$classes[] = 'add_to_cart_button';
+			$classes[] = 'ajax_add_to_cart';
+		}
+		$classes = array_values( array_unique( array_filter( $classes ) ) );
+
+		$label = ( '' !== $r['add_to_cart_text'] ) ? $r['add_to_cart_text'] : $product->add_to_cart_text();
+
+		$attr = array(
+			'href'            => esc_url( $product->add_to_cart_url() ),
+			'data-quantity'   => '1',
+			'data-product_id' => (string) $product->get_id(),
+			'rel'             => 'nofollow',
+			'aria-label'      => wp_strip_all_tags( $product->add_to_cart_description() ),
+		);
+		if ( '' !== $btn['style'] ) { $attr['style'] = $btn['style']; }
+
+		$attr_html = '';
+		foreach ( $attr as $k => $v ) {
+			if ( '' === $v ) { continue; }
+			$attr_html .= ' ' . $k . '="' . esc_attr( $v ) . '"';
+		}
+		return '<a class="' . esc_attr( implode( ' ', $classes ) ) . '"' . $attr_html . '>' . esc_html( $label ) . '</a>';
+	}
+}
+
 if ( ! function_exists( 'upwc_wc_products_resolve' ) ) {
 	/**
 	 * Normalize raw element atts into a resolved options array.
@@ -81,6 +127,13 @@ if ( ! function_exists( 'upwc_wc_products_resolve' ) ) {
 			'rating_empty_color' => isset( $atts['rating_empty_color'] ) ? $atts['rating_empty_color'] : '',
 			'rating_size'        => isset( $atts['rating_size'] ) ? $atts['rating_size'] : 'md',
 			'add_to_cart_text' => isset( $atts['add_to_cart_text'] ) ? (string) $atts['add_to_cart_text'] : '',
+			// Add-to-Cart button: 'default' (WooCommerce loop button) or 'preset' (themed <a>
+			// wearing a Button Style preset + size, keeping the AJAX add-to-cart behavior).
+			'cart_style'      => ( isset( $atts['cart_style'] ) && 'preset' === $atts['cart_style'] ) ? 'preset' : 'default',
+			'cart_btn_style'  => isset( $atts['cart_btn_style'] ) ? (string) $atts['cart_btn_style'] : '',
+			'cart_btn_size'   => isset( $atts['cart_btn_size'] ) ? (string) $atts['cart_btn_size'] : '',
+			// Quick View: 'slot' (a Card Rows slot) or 'image' (centered overlay on image hover).
+			'quick_view_placement' => ( isset( $atts['quick_view_placement'] ) && 'image' === $atts['quick_view_placement'] ) ? 'image' : 'slot',
 			// Box Preset class (boxp-{slug}) so each card inherits a reusable Box Preset skin
 			// (border/corners/shadow/fill + hover) — the native alternative to hand-CSS.
 			'box_class'       => function_exists( 'sc_card_box_style_class' ) ? sc_card_box_style_class( $atts ) : '',
@@ -379,7 +432,16 @@ if ( ! function_exists( 'upwc_wc_products_card_slotted' ) ) {
 		$slots['swatches'] = function_exists( 'upwc_swatches_card_html' )
 			? upwc_swatches_card_html( $product )
 			: '';
-		$slots['media']    = '<a class="upwc-product__link" href="' . $href . '"><span class="upwc-product__media">' . $product->get_image( 'woocommerce_thumbnail' ) . '</span></a>';
+		if ( 'image' === $r['quick_view_placement'] && $r['quick_view'] ) {
+			// Quick View floats centered over the image, revealed on card hover. The button is a
+			// SIBLING of the product link (never nested in <a>) inside a positioned media wrapper.
+			$slots['media'] = '<span class="upwc-product__media upwc-product__media--qv">'
+				. '<a class="upwc-product__link" href="' . $href . '">' . $product->get_image( 'woocommerce_thumbnail' ) . '</a>'
+				. '<button type="button" class="upwc-product__quickview upwc-product__quickview--overlay" data-product="' . (int) $id . '"><span>' . esc_html__( 'Quick View', 'fw' ) . '</span></button>'
+				. '</span>';
+		} else {
+			$slots['media'] = '<a class="upwc-product__link" href="' . $href . '"><span class="upwc-product__media">' . $product->get_image( 'woocommerce_thumbnail' ) . '</span></a>';
+		}
 		$slots['title']    = '<a class="upwc-product__titlelink" href="' . $href . '"><span class="upwc-product__title">' . esc_html( $product->get_name() ) . '</span></a>';
 
 		$slots['excerpt'] = '';
@@ -415,7 +477,7 @@ if ( ! function_exists( 'upwc_wc_products_card_slotted' ) ) {
 			}
 		}
 
-		$slots['quickview'] = $r['quick_view']
+		$slots['quickview'] = ( $r['quick_view'] && 'image' !== $r['quick_view_placement'] )
 			? '<button type="button" class="upwc-product__quickview" data-product="' . (int) $id . '">' . esc_html__( 'Quick View', 'fw' ) . '</button>'
 			: '';
 
@@ -427,18 +489,24 @@ if ( ! function_exists( 'upwc_wc_products_card_slotted' ) ) {
 			if ( '' !== $enquiry ) {
 				$slots['cart'] = '<div class="upwc-product__cart">' . $enquiry . '</div>';
 			}
-		} elseif ( $r['show_atc'] && function_exists( 'woocommerce_template_loop_add_to_cart' ) ) {
-			$atc_filter = null;
-			if ( '' !== $r['add_to_cart_text'] ) {
-				$atc_label  = $r['add_to_cart_text'];
-				$atc_filter = static function () use ( $atc_label ) { return $atc_label; };
-				add_filter( 'woocommerce_product_add_to_cart_text', $atc_filter, 20 );
-			}
-			ob_start();
-			woocommerce_template_loop_add_to_cart();
-			$cart_inner = ob_get_clean();
-			if ( $atc_filter ) {
-				remove_filter( 'woocommerce_product_add_to_cart_text', $atc_filter, 20 );
+		} elseif ( $r['show_atc'] ) {
+			$cart_inner = '';
+			if ( 'preset' === $r['cart_style'] && function_exists( 'upwc_wc_products_preset_atc' ) ) {
+				// Themed <a> wearing a Button Style preset + size (keeps WooCommerce AJAX add-to-cart).
+				$cart_inner = upwc_wc_products_preset_atc( $product, $r );
+			} elseif ( function_exists( 'woocommerce_template_loop_add_to_cart' ) ) {
+				$atc_filter = null;
+				if ( '' !== $r['add_to_cart_text'] ) {
+					$atc_label  = $r['add_to_cart_text'];
+					$atc_filter = static function () use ( $atc_label ) { return $atc_label; };
+					add_filter( 'woocommerce_product_add_to_cart_text', $atc_filter, 20 );
+				}
+				ob_start();
+				woocommerce_template_loop_add_to_cart();
+				$cart_inner = ob_get_clean();
+				if ( $atc_filter ) {
+					remove_filter( 'woocommerce_product_add_to_cart_text', $atc_filter, 20 );
+				}
 			}
 			// Under the catalog lockdown WooCommerce's loop button resolves to nothing —
 			// don't leave an empty wrapper (and its card-row gap) behind.

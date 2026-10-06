@@ -493,6 +493,51 @@ if ( ! function_exists( 'upwc_wc_card_option_groups' ) ) {
 						'value'           => '',
 						'dynamic_content' => false,
 					),
+					// Add-to-Cart button styling. Default keeps WooCommerce's loop button; "Button Style
+					// preset" renders a themed <a> (keeping the AJAX add-to-cart behavior) wearing a
+					// Button Style preset — the same presets as the [button] element and the single
+					// [wc_product], so the grid cart button can match any button look (incl. an
+					// "Editorial" preset defined in Theme Settings → General → Buttons).
+					'cart_style' => array(
+						'type'    => 'select',
+						'label'   => __( 'Add to Cart Button', 'fw' ),
+						'desc'    => __( 'Default keeps the theme / WooCommerce button. Button Style wears a preset (Preset + Size below).', 'fw' ),
+						'value'   => 'default',
+						'choices' => array(
+							'default' => __( 'Default (theme button)', 'fw' ),
+							'preset'  => __( 'Button Style preset', 'fw' ),
+						),
+					),
+					'cart_btn_style' => array(
+						'type'         => 'button-style-picker',
+						'label'        => __( 'Button Preset', 'fw' ),
+						'desc'         => __( 'Applies when Add to Cart Button = "Button Style preset". Sourced from Theme Settings → General → Buttons (includes the outline presets).', 'fw' ),
+						'choices'      => function_exists( 'sc_get_button_style_choices' ) ? sc_get_button_style_choices() : array( '' => __( 'Default', 'fw' ) ),
+						'value'        => function_exists( 'sc_get_button_style_default' ) ? sc_get_button_style_default() : '',
+						'allow_none'   => false,
+						'preview_text' => __( 'Add to cart', 'fw' ),
+					),
+					'cart_btn_size' => array(
+						'type'         => 'button-style-picker',
+						'label'        => __( 'Button Size', 'fw' ),
+						'desc'         => __( 'Applies when Add to Cart Button = "Button Style preset". Sourced from Theme Settings → General → Buttons → Sizes.', 'fw' ),
+						'choices'      => function_exists( 'sc_get_button_size_choices' ) ? sc_get_button_size_choices() : array( '' => __( 'Normal', 'fw' ) ),
+						'value'        => '',
+						'preview_text' => __( 'Add to cart', 'fw' ),
+						'preview_base' => 'btn btn-primary',
+					),
+					// Quick View placement: as a card-row slot (default), or a centered overlay revealed
+					// on image hover (the media area) — the "Quick View floats over the product" pattern.
+					'quick_view_placement' => array(
+						'type'    => 'select',
+						'label'   => __( 'Quick View Placement', 'fw' ),
+						'desc'    => __( 'Row slot places the Quick View button where you add it in the Card Rows. On image (hover) floats it centered over the product image, revealed on hover.', 'fw' ),
+						'value'   => 'slot',
+						'choices' => array(
+							'slot'  => __( 'Row slot (Card Rows)', 'fw' ),
+							'image' => __( 'On image (centered, hover)', 'fw' ),
+						),
+					),
 				),
 			),
 		);

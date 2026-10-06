@@ -86,9 +86,18 @@
 		} ).catch( function () { modal.classList.remove( 'is-open' ); } );
 	}
 
+	function bind( scope ) {
+		( scope || document ).querySelectorAll( '.upwc-products' ).forEach( function ( root ) {
+			// The carousel arrows and Load More bind click listeners — once per grid.
+			if ( root.__upwcProductsReady ) { return; }
+			root.__upwcProductsReady = true;
+			if ( root.classList.contains( 'upwc-products--carousel' ) ) { wireCarousel( root ); }
+			wireLoadMore( root );
+		} );
+	}
+
 	function init() {
-		document.querySelectorAll( '.upwc-products--carousel' ).forEach( wireCarousel );
-		document.querySelectorAll( '.upwc-products' ).forEach( wireLoadMore );
+		bind();
 		// Quick View buttons (delegated so AJAX-appended cards work too).
 		document.addEventListener( 'click', function ( e ) {
 			var b = e.target.closest && e.target.closest( '.upwc-product__quickview' );
@@ -97,4 +106,12 @@
 	}
 
 	if ( document.readyState !== 'loading' ) { init(); } else { document.addEventListener( 'DOMContentLoaded', init ); }
+
+	/* Re-init hook for surfaces that insert this element's markup after page load (the
+	   block editor's preview, the Elementor editor's re-renders): they call every
+	   window.fwShortcodeInit entry with the document or element holding the new markup.
+	   The per-element binding skips what it has already wired, so repeated calls are safe;
+	   the document-wide listeners are added once, on load. */
+	window.fwShortcodeInit = window.fwShortcodeInit || [];
+	window.fwShortcodeInit.push( bind );
 } )();
